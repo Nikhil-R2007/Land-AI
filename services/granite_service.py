@@ -30,7 +30,6 @@ def get_ibm_access_token() -> str:
     except requests.RequestException as error:
         raise RuntimeError("IBM IAM token request failed. Check network connectivity.") from error
 
-    
     if not response.ok:
          print("IBM Granite error details:", response.text[:1000])
     raise RuntimeError(f"IBM Granite request failed (HTTP {response.status_code}).")
@@ -86,11 +85,11 @@ def generate_granite_response(prompt: str) -> str:
     if not response.ok:
         raise RuntimeError(f"IBM Granite request failed (HTTP {response.status_code}).")
 
-  try:
-        response = requests.post(url, headers=headers, json=payload, timeout=60)
-    except requests.RequestException as error:
-        raise RuntimeError("IBM Granite request failed. Check network connectivity.") from error
-        
+    try:
+        content = response.json()["choices"][0]["message"]["content"]
+    except (ValueError, KeyError, IndexError, TypeError) as error:
+        raise RuntimeError("IBM Granite returned an invalid response.") from error
+
     if not isinstance(content, str) or not content.strip():
         raise RuntimeError("IBM Granite returned an empty response.")
     return content.strip()
