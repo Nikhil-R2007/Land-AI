@@ -30,8 +30,10 @@ def get_ibm_access_token() -> str:
     except requests.RequestException as error:
         raise RuntimeError("IBM IAM token request failed. Check network connectivity.") from error
 
+    
     if not response.ok:
-        raise RuntimeError(f"IBM IAM token request failed (HTTP {response.status_code}).")
+         print("IBM Granite error details:", response.text[:1000])
+    raise RuntimeError(f"IBM Granite request failed (HTTP {response.status_code}).")
 
     try:
         access_token = response.json()["access_token"]
