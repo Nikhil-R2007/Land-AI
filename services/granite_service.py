@@ -86,10 +86,16 @@ def generate_granite_response(prompt: str) -> str:
     if not response.ok:
         raise RuntimeError(f"IBM Granite request failed (HTTP {response.status_code}).")
 
-    try:
-        content = response.json()["choices"][0]["message"]["content"]
-    except (ValueError, KeyError, IndexError, TypeError) as error:
-        raise RuntimeError("IBM Granite returned an invalid response.") from error
+   try:
+    result = response.json()
+    print("IBM Granite response:", result)
+
+    content = result["choices"][0]["message"]["content"]
+
+   except (ValueError, KeyError, IndexError, TypeError) as error:
+    raise RuntimeError(
+        f"IBM Granite response format error: {response.text[:1000]}"
+    ) from error
 
     if not isinstance(content, str) or not content.strip():
         raise RuntimeError("IBM Granite returned an empty response.")
