@@ -10,11 +10,15 @@ from config import (
 )
 
 
+
 def get_ibm_access_token() -> str:
     if not IBM_API_KEY:
         raise ValueError("IBM_API_KEY is missing in .env")
 
-    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+    headers = {
+        "Content-Type": "application/x-www-form-urlencoded"
+    }
+
     data = {
         "grant_type": "urn:ibm:params:oauth:grant-type:apikey",
         "apikey": IBM_API_KEY,
@@ -28,19 +32,29 @@ def get_ibm_access_token() -> str:
             timeout=30,
         )
     except requests.RequestException as error:
-        raise RuntimeError("IBM IAM token request failed. Check network connectivity.") from error
+        raise RuntimeError(
+            "IBM IAM token request failed. Check network connectivity."
+        ) from error
 
+    # Raise an error ONLY when the request fails
     if not response.ok:
-         print("IBM Granite error details:", response.text[:1000])
-    raise RuntimeError(f"IBM Granite request failed (HTTP {response.status_code}).")
+        print("IBM IAM error details:", response.text[:1000])
+        raise RuntimeError(
+            f"IBM IAM token request failed (HTTP {response.status_code})."
+        )
 
     try:
         access_token = response.json()["access_token"]
     except (ValueError, KeyError, TypeError) as error:
-        raise RuntimeError("IBM IAM returned an invalid token response.") from error
+        raise RuntimeError(
+            "IBM IAM returned an invalid token response."
+        ) from error
 
     if not isinstance(access_token, str) or not access_token:
-        raise RuntimeError("IBM IAM returned an empty access token.")
+        raise RuntimeError(
+            "IBM IAM returned an empty access token."
+        )
+
     return access_token
 
 
